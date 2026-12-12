@@ -1,0 +1,8 @@
+---
+- name: Test Vaultu
+  hosts: node1
+  gather_facts: false
+  tasks:
+    - name: Over, že sa tajomstvo načítalo
+      ansible.builtin.debug:
+        msg: "Tajomstvo má {{ vault_test_secret | length }} znakov"

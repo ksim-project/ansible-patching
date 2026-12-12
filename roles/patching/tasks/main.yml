@@ -28,6 +28,7 @@
   ansible.builtin.command: uname -r
   register: kernel
   changed_when: false
+  check_mode: false
 
 - name: Post-check - výsledok
   ansible.builtin.debug:

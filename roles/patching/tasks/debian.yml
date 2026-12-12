@@ -1,0 +1,14 @@
+---
+- name: Update balíkov (Debian)
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+
+- name: Je potrebný reboot? (Debian)
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: debian_reboot
+
+- name: Nastav reboot_needed
+  ansible.builtin.set_fact:
+    reboot_needed: "{{ debian_reboot.stat.exists }}"

@@ -1,0 +1,4 @@
+---
+min_free_root_mb: 2048
+min_free_boot_mb: 200
+force_reboot: false

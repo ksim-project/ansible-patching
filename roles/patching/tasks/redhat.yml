@@ -1,0 +1,20 @@
+---
+- name: Update balíkov (RHEL)
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+
+- name: Nainštaluj dnf-utils
+  ansible.builtin.dnf:
+    name: dnf-utils
+    state: present
+
+- name: Je potrebný reboot? (RHEL)
+  ansible.builtin.command: needs-restarting -r
+  register: rhel_reboot
+  changed_when: false
+  failed_when: rhel_reboot.rc not in [0, 1]
+
+- name: Nastav reboot_needed
+  ansible.builtin.set_fact:
+    reboot_needed: "{{ rhel_reboot.rc == 1 }}"

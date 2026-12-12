@@ -1,0 +1,34 @@
+---
+- name: Zisti voľné miesto na / a /boot (MB)
+  ansible.builtin.set_fact:
+    free_root_mb: "{{ ((ansible_facts['mounts'] | selectattr('mount', 'equalto', '/') | first).size_available / 1024 / 1024) | int }}"
+    free_boot_mb: "{{ ((ansible_facts['mounts'] | selectattr('mount', 'equalto', '/boot') | first).size_available / 1024 / 1024) | int }}"
+
+- name: Pre-check - dosť miesta na disku
+  ansible.builtin.assert:
+    that:
+      - free_root_mb | int >= min_free_root_mb | int
+      - free_boot_mb | int >= min_free_boot_mb | int
+    fail_msg: "Málo miesta: / má {{ free_root_mb }} MB, /boot {{ free_boot_mb }} MB. Patching zastavený."
+    success_msg: "Miesta je dosť: / {{ free_root_mb }} MB, /boot {{ free_boot_mb }} MB."
+
+- name: Update a kontrola potreby rebootu podľa OS
+  ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
+
+- name: Zobraz rozhodnutie
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }}: reboot potrebný = {{ reboot_needed }}, vynútený = {{ force_reboot }}"
+
+- name: Reboot a čakanie, kým server naskočí
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  when: (reboot_needed | bool) or (force_reboot | bool)
+
+- name: Zisti verziu kernelu
+  ansible.builtin.command: uname -r
+  register: kernel
+  changed_when: false
+
+- name: Post-check - výsledok
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} beží, kernel {{ kernel.stdout }}"

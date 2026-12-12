@@ -1,0 +1,11 @@
+---
+- name: Inštalácia nástrojov
+  hosts: all
+  become: true
+  tasks:
+    - name: Nainštaluj tmux a tree
+      ansible.builtin.package:
+        name:
+          - tmux
+          - tree
+        state: present

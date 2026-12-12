@@ -1,0 +1,18 @@
+---
+- name: Update RHEL servery
+  hosts: rhel
+  become: true
+  tasks:
+    - name: Aktualizuj všetky balíky
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+
+- name: Update Debian servery
+  hosts: debian
+  become: true
+  tasks:
+    - name: Aktualizuj všetky balíky
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist

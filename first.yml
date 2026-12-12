@@ -1,0 +1,7 @@
+---
+- name: Prvý playbook
+  hosts: all
+  tasks:
+    - name: Vypíš distribúciu
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} beží na {{ ansible_distribution }} {{ ansible_distribution_version }}"
